@@ -8,6 +8,6 @@ The X-Plane Scenery Library is a static is part of the Scenery Editor X Solution
 
 **Headers:** /X-PlaneSceneryLibrary
 # Contents:
-### Utilities
+### [Utilities](https://github.com/The3dVehicleguy/Scenery-Editor-X/wiki/X%E2%80%90Plane-Scenery-Library-%E2%80%90-Utils)
 
 ### Parsers
