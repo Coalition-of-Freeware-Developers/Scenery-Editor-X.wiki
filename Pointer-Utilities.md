@@ -1,6 +1,7 @@
-# Scenery Editor X: Pointer Utilities (`pointers.h` & `pointers.cpp`)
+# Scenery Editor X: Pointer Utilities
 
 ## Overview
+Files: `pointers.h`, `pointers.cpp`
 
 These files provide smart pointer and reference counting utilities for Scenery Editor X, including:
 
@@ -17,9 +18,7 @@ These files provide smart pointer and reference counting utilities for Scenery E
 
 All symbols are under the `SceneryEditorX` namespace.
 
----
-
-### 1. **Reference Counting Base**
+### **Reference Counting Base**
 
 #### `class RefCounted`
 
@@ -27,15 +26,26 @@ A base class for objects that can be reference-counted. Provides thread-safe ref
 
 **Key methods:**
 - `uint32_t IncRefCount() const noexcept`: Increments the reference count.
+```cpp 
+uint32_t IncRefCount() const noexcept { return ++m_RefCount; } 
+```
 - `uint32_t DecRefCount() const noexcept`: Decrements the reference count (asserts if already 0).
+```cpp 
+uint32_t DecRefCount() const noexcept
+{
+    assert(m_RefCount > 0 && "Reference count is already 0");
+    return --m_RefCount;
+}
+```
 - `uint32_t GetRefCount() const noexcept`: Gets the current reference count.
+```cpp 
+uint32_t GetRefCount() const noexcept { return m_RefCount; }
+```
 
 **Usage:**  
 Derive objects from `RefCounted` to enable use with the `Ref<T>` smart pointer.
 
----
-
-### 2. **Unique Pointer Alias**
+### **Unique Pointer Alias**
 
 #### `template <typename T> using Scope = std::unique_ptr<T>;`
 
@@ -45,9 +55,8 @@ An alias for `std::unique_ptr<T>`, used to represent unique (single-owner) owner
 
 A helper to create a `Scope<T>` (unique pointer) with forwarded constructor arguments.
 
----
 
-### 3. **Reference-Counted Pointer**
+### **Reference-Counted Pointer**
 
 #### `template <typename T> class Ref`
 
@@ -74,9 +83,8 @@ A reference-counted smart pointer, similar in spirit to `std::shared_ptr`, but d
 - `void Swap(Ref& other)`: Swaps contents with another `Ref`.
 - `bool EqualsObject(const Ref& other) const`: Compares underlying objects (not just pointer identity).
 
----
 
-### 4. **Weak Reference**
+### **Weak Reference**
 
 #### `template <typename T> class WeakRef`
 
@@ -91,21 +99,17 @@ A weak reference to an object managed by `Ref<T>`. Does not extend the object's 
 - `uint32_t UseCount() const`: Number of `Ref<T>` owners.
 - Equality/inequality operators.
 
----
-
-### 5. **Helpers**
+### **Helpers**
 
 #### `template <typename T, typename... Args> Ref<T> CreateRef(Args&&... args)`
 
 Creates a new reference-counted object of type `T` (which must inherit from `RefCounted`), forwarding constructor arguments, and returns a `Ref<T>`.
 
----
-
 ## File: `pointers.cpp`
 
 This file implements the smart pointer logic, especially for `WeakRef` and the reference counting mechanism.
 
-### 1. **Internal Support for Weak References**
+### **Internal Support for Weak References**
 
 #### `class ControlBlock<T>` (Internal)
 
@@ -118,31 +122,25 @@ This file implements the smart pointer logic, especially for `WeakRef` and the r
 - Ensures that weak reference tracking is consistent and threadsafe.
 - Provides `GetControlBlock(T*)` and `RemoveControlBlock(T*)`.
 
----
-
-### 2. **WeakRef<T> Implementation**
+### **WeakRef<T> Implementation**
 
 - All constructors, assignment operators, and destructor manage the `ControlBlock`'s weak count.
 - `Expired()` checks if the referenced object is gone.
 - `Lock()` tries to acquire a strong `Ref<T>` if the object still exists.
 
----
-
-### 3. **Ref<T> Implementation**
+### **Ref<T> Implementation**
 
 - Manages increment/decrement of the reference count via `InternalAddRef()` and `InternalRelease()`.
 - On final release, also updates the `ControlBlockRegistry` (so weak references are notified that the object is gone).
 - Implements construction from a `WeakRef<T>`.
 
----
-
-### 4. **CreateRef Implementation**
+### **CreateRef Implementation**
 
 - Implements the helper for creating a new managed object, enforcing that it inherits from `RefCounted`.
 
 ---
 
-## Example Usage
+# Example Usage
 
 ```cpp
 // Creating a unique pointer
@@ -159,3 +157,4 @@ if (!weakRef.Expired()) {
     auto strongRef = weakRef.Lock();
     // Use strongRef...
 }
+```
